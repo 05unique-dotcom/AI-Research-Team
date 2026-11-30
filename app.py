@@ -214,32 +214,59 @@ def run_team(topic):
 # ---------- web page ----------
 app = Flask(__name__)
 
-PAGE = """<!doctype html><html><head><meta charset="utf-8">
+PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Research Team</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.5}
-input{width:100%;padding:12px;font-size:16px;box-sizing:border-box}
-button{margin-top:8px;padding:12px 20px;font-size:16px}
-.box{background:#f4f4f8;padding:12px;border-radius:8px;margin-top:16px;white-space:pre-wrap}
-small{color:#555}
-</style></head><body>
-<h1>AI Research Team</h1>
-<p>A planner, researchers and a writer. Every sentence is checked against its sources.</p>
-<form method="post">
-<input name="topic" placeholder="Enter a topic, e.g. solid-state batteries" value="{{ topic }}" required>
-<button type="submit">Research</button>
+:root{--bg:#f5f6fa;--card:#fff;--text:#1b1d29;--muted:#667085;--accent:#3b5bdb;--line:#e4e7ee}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1117;--card:#181b25;--text:#eef0f6;--muted:#9aa3b5;--accent:#7c93ff;--line:#2a2f3d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header h1{margin:8px 0 4px;font-size:1.7rem}
+header p{margin:0 0 20px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.card h2{margin:0 0 10px;font-size:1.1rem}
+input{width:100%;padding:14px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+button{width:100%;margin-top:10px;padding:14px;font-size:16px;font-weight:600;border:0;border-radius:10px;background:var(--accent);color:#fff}
+button:disabled{opacity:.6}
+.msg{color:var(--muted)}
+.err{border-color:#e03131;color:#e03131}
+.report p{margin:0;font-size:1.02rem}
+.src{display:block;padding:10px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
+.src:first-of-type{border-top:0}
+.src b{color:var(--accent)}
+details summary{cursor:pointer;font-weight:600}
+ul.log{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:.92rem}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.steps span{font-size:.8rem;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+#wait{display:none}
+</style></head><body><div class="wrap">
+<header>
+  <h1>AI Research Team</h1>
+  <p>Planner, researchers and a writer work together. Every sentence is checked against its sources.</p>
+</header>
+
+<form method="post" class="card" onsubmit="document.getElementById('go').disabled=true;document.getElementById('go').textContent='Researching...';document.getElementById('wait').style.display='block'">
+  <input name="topic" placeholder="Enter a topic, e.g. solid-state batteries" value="{{ topic }}" required>
+  <button id="go" type="submit">Research</button>
+  <div class="steps"><span>1 Plan</span><span>2 Research</span><span>3 Write</span><span>4 Verify</span></div>
+  <p id="wait" class="msg">The team is working. This can take 1 to 2 minutes, please keep this page open.</p>
 </form>
-{% if error %}<div class="box">Error: {{ error }}</div>{% endif %}
+
+{% if error %}<div class="card err"><h2>Something went wrong</h2>{{ error }}</div>{% endif %}
+
 {% if out %}
-  {% if out.message %}<div class="box">{{ out.message }}</div>{% endif %}
-  {% if out.report %}<h2>Report</h2><div class="box">{{ out.report }}</div>{% endif %}
-  {% if out.sources %}<h3>Sources</h3>
-  {% for s in out.sources %}<p>[{{ s.id }}] <a href="{{ s.url }}">{{ s.title }}</a></p>{% endfor %}{% endif %}
-  <h3>Run log</h3><div class="box"><small>{{ out.log | join("\\n") }}
-Tokens used: {{ out.tokens }}</small></div>
+  {% if out.message %}<div class="card msg">{{ out.message }}</div>{% endif %}
+  {% if out.report %}<div class="card report"><h2>Report</h2><p>{{ out.report }}</p></div>{% endif %}
+  {% if out.sources %}<div class="card"><h2>Sources</h2>
+    {% for s in out.sources %}<a class="src" href="{{ s.url }}" target="_blank" rel="noopener"><b>[{{ s.id }}]</b> {{ s.title }}</a>{% endfor %}
+  </div>{% endif %}
+  <div class="card"><details><summary>Run log ({{ out.tokens }} tokens used)</summary>
+    <ul class="log">{% for line in out.log %}<li>{{ line }}</li>{% endfor %}</ul>
+  </details></div>
 {% endif %}
-</body></html>"""
+</div></body></html>"""
 
 
 @app.route("/", methods=["GET", "POST"])
