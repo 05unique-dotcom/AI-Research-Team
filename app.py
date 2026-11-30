@@ -12,7 +12,7 @@ from checker import check_report, split_sentences
 from budget import Budget, BudgetExceeded
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL = "llama-3.3-70b-versatile"
+MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 WIKI = "https://en.wikipedia.org/w/api.php"
 UA = {"User-Agent": "AI-Research-Team/1.0 (student project)"}
 
