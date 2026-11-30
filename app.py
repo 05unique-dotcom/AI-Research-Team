@@ -34,6 +34,7 @@ class TeamLLM:
                 json={
                     "model": MODEL,
                     "temperature": 0.2,
+                    **({"reasoning_effort": "low"} if "gpt-oss" in MODEL else {}),
                     "messages": [
                         {"role": "system", "content": system},
                         {"role": "user", "content": prompt},
