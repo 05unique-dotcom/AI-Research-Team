@@ -161,8 +161,8 @@ def write_report(llm, topic, memory, brief=None):
 
 # ---------- the team ----------
 def run_team(topic):
-    budget = Budget(total_tokens=70000,
-                    per_role={"planner": 4000, "researcher": 9000, "writer": 10000},
+    budget = Budget(total_tokens=120000,
+                    per_role={"planner": 8000, "researcher": 15000, "writer": 15000},
                     max_calls=25)
     llm = TeamLLM(budget)
     tools = make_tools()
@@ -173,7 +173,7 @@ def run_team(topic):
     log.append("Plan: %d tasks" % len(tasks))
 
     for t in tasks:
-        if budget.total - budget.used_total < 8000:  # keep a reserve for the writer
+        if budget.total - budget.used_total < 15000:  # keep a reserve for the writer
             log.append("Stopped research early: budget reserve for the writer")
             break
         agent = "researcher:" + t["id"]
