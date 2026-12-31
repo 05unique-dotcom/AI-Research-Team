@@ -27,44 +27,36 @@ STAGE_ORDER = ["plan", "research", "write", "verify"]
 class TeamLLM:
     def __init__(self, budget):
         self.budget = budget
+        if not os.environ.get("ADAPTION_API_KEY"):
+            raise RuntimeError("ADAPTION_API_KEY is not set")
+        self.client = Adaption()  # key env se khud padhta hai
 
     def ask(self, agent, system, prompt):
         self.budget.check(agent)  # refuse BEFORE the call
-        key = os.environ.get("GROQ_API_KEY")
-        if not key:
-            raise RuntimeError("GROQ_API_KEY is not set")
-        payload = {
-            "model": MODEL,
-            "temperature": 0.2,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt},
-            ],
-        }
-        if "gpt-oss" in MODEL:
-            payload["reasoning_effort"] = "low"
-        r = None
+        resp = None
         for attempt in range(3):
             try:
-                r = requests.post(GROQ_URL,
-                                  headers={"Authorization": "Bearer " + key},
-                                  json=payload, timeout=40)
-            except (requests.Timeout, requests.ConnectionError) as exc:
+                resp = self.client.responses.create(
+                    model=MODEL,
+                    instructions=system,
+                    input=prompt,
+                )
+                break
+            except Exception as exc:
+                text = str(exc).lower()
+                if any(w in text for w in ("401", "403", "unauthorized", "api key")):
+                    raise RuntimeError("Adaption key problem")
+                if attempt < 2:
+                    time.sleep(2 * (attempt + 1))  # busy/rate limit: wait, retry
+                    continue
                 raise TransientError(str(exc))
-            if r.status_code == 429 and attempt < 2:  # rate limit: wait, then retry
-                try:
-                    wait = float(r.headers.get("retry-after", 2))
-                except ValueError:
-                    wait = 2
-                time.sleep(min(max(wait, 1), 8))
-                continue
-            break
-        if r.status_code == 429 or r.status_code >= 500:
-            raise TransientError("HTTP %d" % r.status_code)
-        r.raise_for_status()
-        data = r.json()
-        self.budget.charge(agent, int(data.get("usage", {}).get("total_tokens", 0)))  # charge AFTER
-        return data["choices"][0]["message"]["content"]
+        out = resp.output_text or ""
+        usage = getattr(resp, "usage", None)
+        used = getattr(usage, "total_tokens", None)
+        if not used:  # agar usage na mile to andaaza
+            used = (len(system) + len(prompt) + len(out)) // 4
+        self.budget.charge(agent, int(used))  # charge AFTER
+        return out
 
 
 # ---------- tools (Wikipedia, no key needed) ----------
