@@ -77,7 +77,7 @@ def wiki_read(url):
         "titles": title, "redirects": 1, "format": "json"})
     r.raise_for_status()
     page = next(iter(r.json()["query"]["pages"].values()))
-    return (page.get("extract") or "")[:6000]
+    return (page.get("extract") or "")[:3000]
 
 
 def make_tools():
