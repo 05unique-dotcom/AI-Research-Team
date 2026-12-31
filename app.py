@@ -113,7 +113,7 @@ RES_SYS = ('You extract evidence. Reply with JSON only: '
 def make_worker(llm, tools, agent):
     def worker(envelope):
         question = envelope["question"]
-        found = tools.call(agent, "search", {"query": question, "limit": 2})
+        found = tools.call(agent, "search", {"query": question, "limit": 1})
         notes = []
         if found["ok"]:
             for hit in found["result"]:
