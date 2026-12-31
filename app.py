@@ -165,7 +165,12 @@ def run_team(topic, stages):
     log = []
 
     stages["plan"] = "active"
-    tasks = make_plan(llm, topic)
+    try:
+        tasks = make_plan(llm, topic)
+    except Exception:
+        tasks = [{"id": "T1", "question": topic + " overview"},
+                 {"id": "T2", "question": topic + " history"},
+                 {"id": "T3", "question": topic + " applications"}]
     stages["plan"] = "done"
     log.append("Plan: %d sub-questions" % len(tasks))
 
