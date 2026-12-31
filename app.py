@@ -92,7 +92,7 @@ PLAN_SYS = "You are a research planner. Reply with JSON only."
 
 
 def make_plan(llm, topic):
-    prompt = ('Split this topic into 3 or 4 distinct research sub-questions. '
+    prompt = ('Split this topic into exactly 3 distinct research sub-questions. '
               'Reply only with JSON: {"tasks": [{"question": "...", "why": "..."}]}\n'
               "Topic: " + topic)
     reply = llm.ask("planner", PLAN_SYS, prompt)
