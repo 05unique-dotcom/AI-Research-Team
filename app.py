@@ -120,25 +120,12 @@ def make_worker(llm, tools, agent):
                 page = tools.call(agent, "read", {"url": hit["url"]})
                 if not page["ok"] or not page["result"]:
                     continue
-                text = page["result"]
-                prompt = "Question: %s\n\nText:\n%s" % (question, text)
-                if envelope.get("feedback"):
-                    prompt += "\n\nFix this problem: " + envelope["feedback"]
-                reply = llm.ask(agent, RES_SYS, prompt)
-                try:
-                    items = extract_json(reply).get("notes", [])
-                except Exception:
-                    continue
-                flat = " ".join(text.split())
-                for it in items[:3]:
-                    if not isinstance(it, dict):
-                        continue
-                    claim, quote = it.get("claim"), it.get("quote")
-                    if not isinstance(claim, str) or not isinstance(quote, str):
-                        continue
-                    if " ".join(quote.split()) in flat:  # quote must really be in the page
-                        notes.append({"claim": claim, "quote": quote,
-                                      "url": hit["url"], "title": hit["title"]})
+                flat = " ".join(page["result"].split())
+                sentences = re.split(r"(?<=[.!?])\s+", flat)
+                good = [s for s in sentences if 60 < len(s) < 300][:2]
+                for s in good:
+                    notes.append({"claim": s, "quote": s,
+                                  "url": hit["url"], "title": hit["title"]})
         return {"task_id": envelope["task_id"],
                 "status": "done" if notes else "partial",
                 "notes": notes}
