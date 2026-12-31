@@ -29,7 +29,7 @@ class TeamLLM:
         self.budget = budget
         if not os.environ.get("ADAPTION_API_KEY"):
             raise RuntimeError("ADAPTION_API_KEY is not set")
-        self.client = Adaption(timeout=120.0, max_retries=0)
+        self.client = Adaption(timeout=40, max_retries=0)
 
     def ask(self, agent, system, prompt):
         self.budget.check(agent)  # refuse BEFORE the call
