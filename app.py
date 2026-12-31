@@ -15,8 +15,9 @@ from memory import Memory
 from checker import check_report
 from budget import Budget, BudgetExceeded
 
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
+from adaption import Adaption
+
+MODEL = os.environ.get("ADAPTION_MODEL", "qwen3.5-397b")
 WIKI = "https://en.wikipedia.org/w/api.php"
 UA = {"User-Agent": "AI-Research-Team/1.0 (student project)"}
 STAGE_ORDER = ["plan", "research", "write", "verify"]
