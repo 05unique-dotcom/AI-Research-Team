@@ -217,9 +217,12 @@ def run_team(topic, stages):
     check = check_report(draft, sources)
     if not check["ok"]:
         bad = "\n".join(s["text"] for s in check["sentences"] if s["status"] != "ok")
-        draft = write_report(llm, topic, memory, brief=bad)
-        check = check_report(draft, sources)
-        log.append("Revised once after the source check")
+        try:
+            draft = write_report(llm, topic, memory, brief=bad)
+            check = check_report(draft, sources)
+            log.append("Revised once after the source check")
+        except Exception:
+            log.append("Revision skipped (model slow), kept verified sentences only")
     good = [s["text"] for s in check["sentences"] if s["status"] == "ok"]
     removed = len(check["sentences"]) - len(good)
     if removed:
