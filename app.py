@@ -34,7 +34,8 @@ class TeamLLM:
     def ask(self, agent, system, prompt):
         self.budget.check(agent)  # refuse BEFORE the call
         resp = None
-        for attempt in range(1):
+        last = None
+        for attempt in range(2):
             try:
                 resp = self.client.responses.create(
                     model=MODEL,
@@ -43,13 +44,15 @@ class TeamLLM:
                 )
                 break
             except Exception as exc:
+                last = exc
+                logging.warning("Adaption call failed: %r", exc)
                 text = str(exc).lower()
                 if any(w in text for w in ("401", "403", "unauthorized", "api key")):
                     raise RuntimeError("Adaption key problem")
                 if attempt < 1:
-                    time.sleep(2 * (attempt + 1))  # busy/rate limit: wait, retry
-                    continue
-                raise TransientError(str(exc))
+                    time.sleep(2)
+        if resp is None:
+            raise TransientError(str(last))
         out = resp.output_text or ""
         usage = getattr(resp, "usage", None)
         used = getattr(usage, "total_tokens", None)
