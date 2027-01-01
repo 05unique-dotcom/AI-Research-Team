@@ -64,3 +64,6 @@ Wikipedia API, deployed on Render.
 pip install -r requirements.txt
 export ADAPTION_API_KEY=your_key_here
 python app.py
+
+Set `ADAPTION_MODEL` to choose a hosted model
+(see the Adaption Models page for available IDs).
